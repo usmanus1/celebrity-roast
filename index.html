@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Celebrity Roast AI 🔥</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,400;0,600;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fire: #ff4500;
+    --gold: #ffd700;
+    --dark: #0a0a0a;
+    --card: #141414;
+    --text: #f0f0f0;
+    --muted: #777;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 15% 85%, rgba(255,69,0,0.12) 0%, transparent 50%),
+      radial-gradient(ellipse at 85% 15%, rgba(255,165,0,0.08) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .container { max-width: 680px; margin: 0 auto; padding: 40px 20px 80px; position: relative; z-index: 1; }
+  .header { text-align: center; margin-bottom: 44px; animation: fadeDown 0.6s ease; }
+  .fire-emoji { font-size: 60px; display: block; animation: flicker 1.4s ease-in-out infinite alternate; margin-bottom: 6px; }
+  @keyframes flicker {
+    0% { transform: scale(1) rotate(-2deg); filter: brightness(1); }
+    100% { transform: scale(1.1) rotate(2deg); filter: brightness(1.3); }
+  }
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(50px, 12vw, 84px);
+    letter-spacing: 3px;
+    background: linear-gradient(135deg, #ff4500 0%, #ffd700 50%, #ff6b35 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    line-height: 1; margin-bottom: 10px;
+  }
+  .subtitle { color: var(--muted); font-size: 13px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; }
+  .search-wrap { position: relative; margin-bottom: 16px; }
+  .search-wrap input {
+    width: 100%;
+    background: var(--card);
+    border: 1.5px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 16px 20px 16px 48px;
+    font-size: 17px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-wrap input:focus { border-color: var(--fire); }
+  .search-wrap input::placeholder { color: var(--muted); }
+  .search-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-size: 18px; pointer-events: none; }
+  .style-tabs { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 4px; }
+  .style-tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex-shrink: 0;
+    background: rgba(255,255,255,0.04);
+    border: 1.5px solid rgba(255,255,255,0.08);
+    border-radius: 99px;
+    padding: 8px 18px;
+    font-size: 13px; font-weight: 700;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .tab:hover { border-color: rgba(255,69,0,0.4); color: var(--text); }
+  .tab.active { background: rgba(255,69,0,0.15); border-color: var(--fire); color: #fff; }
+  .roast-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #ff4500, #ff7235);
+    border: none; border-radius: 14px;
+    padding: 18px; font-size: 20px;
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 4px; color: #fff;
+    cursor: pointer; transition: all 0.2s;
+    margin-bottom: 28px;
+    box-shadow: 0 8px 32px rgba(255,69,0,0.3);
+  }
+  .roast-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(255,69,0,0.45); }
+  .roast-btn:active { transform: scale(0.98); }
+  .section-label { font-size: 11px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
+  .chip {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 99px; padding: 7px 16px;
+    font-size: 13px; color: var(--muted);
+    cursor: pointer; transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .chip:hover { background: rgba(255,69,0,0.1); border-color: rgba(255,69,0,0.35); color: var(--text); }
+
+  /* RESULT CARD */
+  .result-card {
+    background: var(--card);
+    border: 1px solid rgba(255,69,0,0.25);
+    border-radius: 20px; padding: 28px;
+    display: none; position: relative; overflow: hidden;
+    animation: popIn 0.45s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .result-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, #ff4500, #ffd700, #ff6b35);
+  }
+  .result-card.visible { display: block; }
+
+  /* CARTOON AVATAR */
+  .avatar-section {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 22px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .avatar-wrap {
+    flex-shrink: 0;
+    width: 100px;
+    height: 100px;
+    border-radius: 16px;
+    background: rgba(255,69,0,0.08);
+    border: 2px solid rgba(255,69,0,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    animation: avatarPop 0.6s cubic-bezier(0.34,1.56,0.64,1) 0.2s both;
+  }
+  @keyframes avatarPop {
+    from { transform: scale(0) rotate(-10deg); opacity: 0; }
+    to { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+  .avatar-wrap svg { width: 90px; height: 90px; }
+  .avatar-info { flex: 1; }
+  .celeb-name-big {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .roast-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .style-badge {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 6px; padding: 4px 12px;
+    font-size: 12px; color: var(--muted); font-weight: 600;
+  }
+  .roasted-tag {
+    font-size: 12px; color: var(--fire); font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+  .roast-text { font-size: 16px; line-height: 1.75; color: #ddd; }
+  .roast-text p { margin-bottom: 14px; }
+  .killer-line {
+    margin-top: 18px; padding: 16px 20px;
+    background: rgba(255,69,0,0.08);
+    border-left: 3px solid var(--fire);
+    border-radius: 0 10px 10px 0;
+    font-size: 16px; font-weight: 700; font-style: italic;
+    color: #ff8c69;
+  }
+  .heat-wrap { margin-top: 22px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.06); }
+  .heat-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .heat-num { font-family: 'Bebas Neue', sans-serif; font-size: 26px; color: var(--gold); }
+  .heat-bg { background: rgba(255,255,255,0.06); border-radius: 99px; height: 7px; overflow: hidden; }
+  .heat-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #ff4500, #ffd700); transition: width 1.2s cubic-bezier(0.34,1.56,0.64,1); width: 0%; }
+  .actions { display: flex; gap: 8px; margin-top: 20px; }
+  .act-btn {
+    flex: 1; background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 10px; padding: 11px 8px;
+    color: var(--text); font-size: 13px; font-weight: 600;
+    font-family: 'DM Sans', sans-serif; cursor: pointer;
+    transition: all 0.2s; text-align: center;
+  }
+  .act-btn:hover { background: rgba(255,255,255,0.09); }
+  .act-btn.copied { background: rgba(0,200,100,0.12); border-color: rgba(0,200,100,0.3); color: #00c864; }
+  .not-found {
+    text-align: center; padding: 32px 20px;
+    background: var(--card); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px; display: none; margin-top: 24px;
+  }
+  .not-found.visible { display: block; }
+  .not-found .big { font-size: 40px; margin-bottom: 12px; }
+  .not-found p { color: var(--muted); font-size: 15px; line-height: 1.6; }
+  .not-found strong { color: var(--text); }
+  .footer { text-align: center; margin-top: 48px; color: #444; font-size: 12px; letter-spacing: 1px; }
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes popIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <span class="fire-emoji">🔥</span>
+    <h1>Celebrity Roast AI</h1>
+    <p class="subtitle">No mercy. No filter. Pure fire.</p>
+  </div>
+  <div class="search-wrap">
+    <span class="search-icon">🎤</span>
+    <input type="text" id="celeb-input" placeholder="Type a celebrity name..." maxlength="60" />
+  </div>
+  <div class="style-tabs">
+    <button class="tab active" data-style="savage">💀 Savage</button>
+    <button class="tab" data-style="funny">😂 Funny</button>
+    <button class="tab" data-style="sarcastic">😏 Sarcastic</button>
+    <button class="tab" data-style="wholesome">😇 Wholesome</button>
+  </div>
+  <button class="roast-btn" onclick="doRoast()">🔥 ROAST THEM!</button>
+  <div class="section-label">🔥 Popular Choices</div>
+  <div class="chips" id="chips"></div>
+  <div class="result-card" id="result-card">
+    <div class="avatar-section">
+      <div class="avatar-wrap" id="avatar-wrap"></div>
+      <div class="avatar-info">
+        <div class="celeb-name-big" id="res-name">—</div>
+        <div class="roast-top">
+          <span class="style-badge" id="res-style">—</span>
+          <span class="roasted-tag">🔥 ROASTED</span>
+        </div>
+      </div>
+    </div>
+    <div class="roast-text" id="roast-body"></div>
+    <div class="heat-wrap">
+      <div class="heat-row">
+        <span class="section-label" style="margin:0">🌡️ Heat Level</span>
+        <span class="heat-num" id="heat-num">—</span>
+      </div>
+      <div class="heat-bg"><div class="heat-fill" id="heat-fill"></div></div>
+    </div>
+    <div class="actions">
+      <button class="act-btn" id="copy-btn" onclick="copyIt()">📋 Copy</button>
+      <button class="act-btn" onclick="shareIt()">📤 Share</button>
+      <button class="act-btn" onclick="doRoast()">🔄 Again</button>
+    </div>
+  </div>
+  <div class="not-found" id="not-found">
+    <div class="big">🤔</div>
+    <p>We don't have a roast for <strong id="nf-name"></strong> yet!<br><br>Try one of the popular choices below. 👇</p>
+  </div>
+  <div class="footer">Made with 🔥 by Celebrity Roast AI</div>
+</div>
+<script>
+
+// ── CARTOON AVATARS (inline SVG) ──────────────────────────────
+const avatars = {
+  "elon musk": `<svg viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg">
+    <!-- Body -->
+    <rect x="22" y="58" width="46" height="30" rx="10" fill="#1a1a2e"/>
+    <!-- Rocket on chest -->
+    <text x="45" y="80" text-anchor="middle" font-size="14">🚀</text>
+    <!-- Head -->
+    <ellipse cx="45" cy="38" rx="22" ry="24" fill="#f0c070"/>
+    <!-- Hair (thin, side-swept, receding) -->
+    <path d="M23 30 Q30 16 45 18 Q60 16 67 30 Q60 20 45 21 Q30 20 23 30Z" fill="#8B6914"/>
+    <!-- Eyes -->
+    <ellipse cx="36" cy="36" rx="5" ry="5" fill="white"/>
+    <ellipse cx="54" cy="36" rx="5" ry="5" fill="white"/>
+    <circle cx="37" cy="37" r="3" fill="#2c2c2c"/>
+    <circle cx="55" cy="37" r="3" fill="#2c2c2c"/>
+    <!-- Dollar sign pupils -->
+    <text x="34.5" y="39" font-size="5" fill="white">$</text>
+    <text x="52.5" y="39" font-size="5" fill="white">$</text>
+    <!-- Smirk -->
+    <path d="M36 50 Q45 57 54 50" stroke="#8B4513" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <!-- Ears -->
+    <ellipse cx="23" cy="38" rx="4" ry="5" fill="#f0c070"/>
+    <ellipse cx="67" cy="38" rx="4" ry="5" fill="#f0c070"/>
+    <!-- Mini X logo on collar -->
+    <text x="40" y="65" font-size="10" fill="white">𝕏</text>
+  </svg>`,
+
+  "donald trump": `<svg viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg">
+    <!-- Body - suit -->
+    <rect x="20" y="58" width="50" height="30" rx="8" fill="#1a237e"/>
+    <!-- Tie - very long red -->
+    <path d="M42 58 L45 88 L48 58 L46 62 L44 62Z" fill="#cc0000"/>
+    <!-- Head - orange tinted -->
+    <ellipse cx="45" cy="37" rx="23" ry="25" fill="#FF8C42"/>
+    <!-- THE HAIR - iconic swoosh -->
+    <path d="M22 28 Q25 8 50 12 Q68 10 68 28 Q62 14 50 16 Q35 14 28 26Z" fill="#FFD700"/>
+    <path d="M22 28 Q20 35 23 40 Q22 33 28 30 Q24 28 22 28Z" fill="#FFD700"/>
+    <!-- Eyes - small squint -->
+    <ellipse cx="36" cy="37" rx="5" ry="4" fill="white"/>
+    <ellipse cx="54" cy="37" rx="5" ry="4" fill="white"/>
+    <circle cx="37" cy="38" r="2.5" fill="#4169E1"/>
+    <circle cx="55" cy="38" r="2.5" fill="#4169E1"/>
+    <!-- Pout mouth -->
+    <path d="M34 50 Q45 46 56 50 Q45 53 34 50Z" fill="#cc6655"/>
+    <!-- Ears -->
+    <ellipse cx="22" cy="37" rx="4" ry="5" fill="#FF8C42"/>
+    <ellipse cx="68" cy="37" rx="4" ry="5" fill="#FF8C42"/>
+    <!-- MAGA text -->
+    <text x="45" y="75" text-anchor="middle" font-size="7" fill="#FFD700" font-weight="bold">MAGA</text>
+  </svg>`,
+
+  "kim kardashian": `<svg viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg">
+    <!-- Body -->
+    <rect x="18" y="58" width="54" height="30" rx="10" fill="#2d2d2d"/>
+    <!-- SKIMS label -->
+    <text x="45" y="77" text-anchor="middle" font-size="7" fill="#d4af37" font-weight="bold">SKIMS</text>
+    <!-- Head -->
+    <ellipse cx="45" cy="37" rx="21" ry="23" fill="#d4956a"/>
+    <!-- Long dark hair -->
+    <path d="M24 30 Q22 55 24 72 Q30 78 35 75 Q32 65 30 50 Q28 35 24 30Z" fill="#1a0a00"/>
+    <path d="M66 30 Q68 55 66 72 Q60 78 55 75 Q58 65 60 50 Q62 35 66 30Z" fill="#1a0a00"/>
+    <path d="M24 28 Q30 16 45 15 Q60 16 66 28 Q58 20 45 20 Q32 20 24 28Z" fill="#1a0a00"/>
+    <!-- Contoured face highlight -->
+    <ellipse cx="45" cy="35" rx="12" ry="14" fill="#e0a87a" opacity="0.4"/>
+    <!-- Eyes - big with lashes -->
+    <ellipse cx="36" cy="34" rx="6" ry="5" fill="white"/>
+    <ellipse cx="54" cy="34" rx="6" ry="5" fill="white"/>
+    <circle cx="37" cy="35" r="3.5" fill="#3d2000"/>
+    <circle cx="55" cy="35" r="3.5" fill="#3d2000"/>
+    <circle cx="38" cy="34" r="1" fill="white"/>
+    <circle cx="56" cy="34" r="1" fill="white"/>
+    <!-- Lashes -->
+    <line x1="31" y1="30" x2="30" y2="27" stroke="#1a0a00" stroke-width="1.5"/>
+    <line x1="36" y1="29" x2="36" y2="26" stroke="#1a0a00" stroke-width="1.5"/>
+    <line x1="41" y1="30" x2="42" y2="27" stroke="#1a0a00" stroke-width="1.5"/>
+    <line x1="49" y1="30" x2="48" y2="27" stroke="#1a0a00" stroke-width="1.5"/>
+    <line x1="54" y1="29" x2="54" y2="26" stroke="#1a0a00" stroke-width="1.5"/>
+    <line x1="59" y1="30" x2="60" y2="27" stroke="#1a0a00" stroke-width="1.5"/>
+    <!-- Full lips -->
+    <path d="M34 47 Q45 42 56 47 Q45 54 34 47Z" fill="#cc3355"/>
+    <path d="M34 47 Q45 50 56 47" stroke="#aa2244" stroke-width="1" fill="none"/>
+    <!-- Ears with earrings -->
+    <ellipse cx="24" cy="37" rx="4" ry="5" fill="#d4956a"/>
+    <ellipse cx="66" cy="37" rx="4" ry="5" fill="#d4956a"/>
+    <circle cx="24" cy="42" r="3" fill="#d4af37"/>
+    <circle cx="66" cy="42" r="3" fill="#d4af37"/>
+  </svg>`,
+
+  "cristiano ronaldo": `<svg viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg">
+    <!-- Body - shirtless muscles! -->
+    <rect x="20" y="56" width="50" height="32" rx="8" fill="#cc0000"/>
+    <!-- Jersey number -->
+    <text x="45" y="76" text-anchor="middle" font-size="12" fill="white" font-weight="bold">7</text>
+    <!-- Abs hint on jersey -->
+    <!-- Head -->
+    <ellipse cx="45" cy="37" rx="20" ry="22" fill="#c68642"/>
+    <!-- Hair - styled up -->
+    <path d="M25 30 Q28 12 45 13 Q62 12 65 30 Q58 16 45 17 Q32 16 25 30Z" fill="#1a0a00"/>
+    <path d="M43 13 Q45 8 47 13 Q46 10 45 10 Q44 10 43 13Z" fill="#1a0a00"/>
+    <!-- Eyes - intense -->
+    <ellipse cx="36" cy="36" rx="5.5" ry="5" fill="white"/>
+    <ellipse cx="54" cy="36" rx="5.5" ry="5" fill="white"/>
+    <circle cx="37" cy="37" r="3" fill="#3d2000"/>
+    <circle cx="55" cy="37" r="3" fill="#3d2000"/>
+    <circle cx="38" cy="36" r="1" fill="white"/>
+    <circle cx="56" cy="36" r="1" fill="white"/>
+    <!-- Jawline -->
+    <path d="M30 45 Q35 54 45 56 Q55 54 60 45" stroke="#a0622a" stroke-width="1" fill="none"/>
+    <!-- Smug smile -->
+    <path d="M36 48 Q45 54 54 48" stroke="#8B4513" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <!-- Ears -->
+    <ellipse cx="25" cy="37" rx="4" ry="5" fill="#c68642"/>
+    <ellipse cx="65" cy="37" rx="4" ry="5" fill="#c68642"/>
+    <!-- Bicep flex hint -->
+    <ellipse cx="18" cy="65" rx="6" ry="8" fill="#c68642"/>
+    <ellipse cx="72" cy="65" rx="6" ry="8" fill="#c68642"/>
+    <!-- CR7 brand -->
+    <text x="45" y="87" text-anchor="middle" font-size="7" fill="#ffd700" font-weight="bold">CR7</text>
+  </svg>`,
+
+  "taylor swift": `<svg viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg">
+    <!-- Body - sparkly dress -->
+    <path d="M20 58 Q45 50 70 58 L72 88 Q45 82 18 88Z" fill="#9b59b6"/>
+    <!-- Sparkles on dress -->
+    <text x="28" y="72" font-size="8">✨</text>
+    <text x="52" y="78" font-size="8">⭐</text>
+    <text x="38" y="83" font-size="7">✨</text>
+    <!-- Head -->
+    <ellipse cx="45" cy="36" rx="20" ry="22" fill="#ffe0b2"/>
+    <!-- Long blonde hair -->
+    <path d="M25 28 Q20 50 22 72 Q28 76 32 74 Q28 60 27 42 Q26 34 25 28Z" fill="#FFD700"/>
+    <path d="M65 28 Q70 50 68 72 Q62 76 58 74 Q62 60 63 42 Q64 34 65 28Z" fill="#FFD700"/>
+    <path d="M25 26 Q30 14 45 13 Q60 14 65 26 Q58 18 45 18 Q32 18 25 26Z" fill="#FFD700"/>
+    <!-- Eyes - cat eye -->
+    <ellipse cx="36" cy="34" rx="6" ry="5" fill="white"/>
+    <ellipse cx="54" cy="34" rx="6" ry="5" fill="white"/>
+    <circle cx="37" cy="35" r="3" fill="#4a90d9"/>
+    <circle cx="55" cy="35" r="3" fill="#4a90d9"/>
+    <circle cx="38" cy="34" r="1" fill="white"/>
+    <circle cx="56" cy="34" r="1" fill="white"/>
+    <!-- Cat eye liner -->
+    <path d="M30 31 Q36 29 42 31 L44 29 Q38 27 30 31Z" fill="#1a0a00"/>
+    <path d="M48 31 Q54 29 60 31 L62 29 Q56 27 48 31Z" fill="#1a0a00"/>
+    <!-- Red lips -->
+    <path d="M35 47 Q45 42 55 47 Q45 53 35 47Z" fill="#cc0000"/>
+    <!-- Microphone -->
+    <rect x="43" y="56" width="4" height="10" rx="2" fill="#888"/>
+    <ellipse cx="45" cy="56" rx="4" ry="5" fill="#666"/>
+    <!-- Ears -->
+    <ellipse cx="25" cy="36" rx="4" ry="5" fill="#ffe0b2"/>
+    <ellipse cx="65" cy="36" rx="4" ry="5" fill="#ffe0b2"/>
+    <!-- Musical note -->
+    <text x="62" y="32" font-size="12">🎵</text>
+  </svg>`,
+
+  "shah rukh khan": `<svg viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg">
+    <!-- Body -->
+    <rect x="20" y="57" width="50" height="31" rx="8" fill="#1a0a00"/>
+    <!-- Signature arms spread pose hint -->
+    <line x1="8" y1="65" x2="22" y2="62" stroke="#c68642" stroke-width="5" stroke-linecap="round"/>
+    <line x1="68" y1="62" x2="82" y2="65" stroke="#c68642" stroke-width="5" stroke-linecap="round"/>
+    <!-- Bollywood star on chest -->
+    <text x="45" y="76" text-anchor="middle" font-size="14">⭐</text>
+    <!-- Head -->
+    <ellipse cx="45" cy="36" rx="21" ry="23" fill="#c68642"/>
+    <!-- Hair - dark, styled -->
+    <path d="M24 28 Q28 12 45 13 Q62 12 66 28 Q58 16 45 17 Q32 16 24 28Z" fill="#0d0d0d"/>
+    <!-- Dimples / charming face -->
+    <ellipse cx="36" cy="45" rx="2" ry="1.5" fill="#b07640" opacity="0.5"/>
+    <ellipse cx="54" cy="45" rx="2" ry="1.5" fill="#b07640" opacity="0.5"/>
+    <!-- Eyes - charismatic -->
+    <ellipse cx="36" cy="34" rx="6" ry="5.5" fill="white"/>
+    <ellipse cx="54" cy="34" rx="6" ry="5.5" fill="white"/>
+    <circle cx="37" cy="35" r="3.5" fill="#3d2000"/>
+    <circle cx="55" cy="35" r="3.5" fill="#3d2000"/>
+    <circle cx="38.5" cy="34" r="1.2" fill="white"/>
+    <circle cx="56.5" cy="34" r="1.2" fill="white"/>
+    <!-- Big charming smile -->
+    <path d="M33 48 Q45 57 57 48 Q45 60 33 48Z" fill="#cc6644"/>
+    <path d="M33 48 Q45 53 57 48" stroke="white" stroke-width="1" fill="none"/>
+    <!-- Ears -->
+    <ellipse cx="24" cy="36" rx="4" ry="5" fill="#c68642"/>
+    <ellipse cx="66" cy="36" rx="4" ry="5" fill="#c68642"/>
+    <!-- King of Bollywood crown hint -->
+    <text x="35" y="14" font-size="14">👑</text>
+  </svg>`,
+
+  "messi": `<svg viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg">
+    <!-- Body - Argentina kit -->
+    <rect x="20" y="57" width="50" height="31" rx="8" fill="#74acdf"/>
+    <!-- Argentina stripes -->
+    <rect x="28" y="57" width="7" height="31" fill="white" opacity="0.4"/>
+    <rect x="42" y="57" width="7" height="31" fill="white" opacity="0.4"/>
+    <rect x="56" y="57" width="7" height="31" fill="white" opacity="0.4"/>
+    <!-- Number 10 -->
+    <text x="45" y="78" text-anchor="middle" font-size="12" fill="white" font-weight="bold">10</text>
+    <!-- Head - small, compact -->
+    <ellipse cx="45" cy="38" rx="18" ry="20" fill="#d4a574"/>
+    <!-- Short dark hair -->
+    <path d="M27 32 Q30 18 45 17 Q60 18 63 32 Q56 22 45 22 Q34 22 27 32Z" fill="#2c1810"/>
+    <!-- Beard -->
+    <path d="M32 48 Q35 54 45 56 Q55 54 58 48 Q52 52 45 53 Q38 52 32 48Z" fill="#2c1810" opacity="0.7"/>
+    <!-- Eyes - calm focused -->
+    <ellipse cx="37" cy="36" rx="5" ry="4.5" fill="white"/>
+    <ellipse cx="53" cy="36" rx="5" ry="4.5" fill="white"/>
+    <circle cx="38" cy="37" r="3" fill="#3d2000"/>
+    <circle cx="54" cy="37" r="3" fill="#3d2000"/>
+    <circle cx="39" cy="36" r="1" fill="white"/>
+    <circle cx="55" cy="36" r="1" fill="white"/>
+    <!-- Small quiet smile -->
+    <path d="M38 48 Q45 52 52 48" stroke="#8B4513" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <!-- Ears -->
+    <ellipse cx="27" cy="38" rx="3.5" ry="4.5" fill="#d4a574"/>
+    <ellipse cx="63" cy="38" rx="3.5" ry="4.5" fill="#d4a574"/>
+    <!-- Football -->
+    <circle cx="72" cy="72" r="9" fill="white" stroke="#333" stroke-width="1"/>
+    <path d="M72 63 Q78 68 75 75 Q68 78 65 73 Q62 66 67 63 Q70 61 72 63Z" fill="#333"/>
+    <!-- Ballon d'Or hint -->
+    <text x="14" y="68" font-size="11">🏆</text>
+  </svg>`,
+
+  "kanye west": `<svg viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg">
+    <!-- Body - Yeezy outfit -->
+    <rect x="18" y="57" width="54" height="31" rx="8" fill="#8B7355"/>
+    <!-- Yeezy brand -->
+    <text x="45" y="76" text-anchor="middle" font-size="7" fill="white" font-weight="bold">YEEZY</text>
+    <!-- Head -->
+    <ellipse cx="45" cy="37" rx="21" ry="23" fill="#8B5E3C"/>
+    <!-- Short hair -->
+    <path d="M24 30 Q28 15 45 14 Q62 15 66 30 Q60 20 45 20 Q30 20 24 30Z" fill="#1a0a00"/>
+    <!-- Eyes - intense stare -->
+    <ellipse cx="36" cy="35" rx="5.5" ry="5" fill="white"/>
+    <ellipse cx="54" cy="35" rx="5.5" ry="5" fill="white"/>
+    <circle cx="36" cy="36" r="3.5" fill="#1a0a00"/>
+    <circle cx="54" cy="36" r="3.5" fill="#1a0a00"/>
+    <circle cx="37" cy="35" r="1" fill="white"/>
+    <circle cx="55" cy="35" r="1" fill="white"/>
+    <!-- Serious frown -->
+    <path d="M36 50 Q45 46 54 50" stroke="#5a3020" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <!-- Ears -->
+    <ellipse cx="24" cy="37" rx="4" ry="5" fill="#8B5E3C"/>
+    <ellipse cx="66" cy="37" rx="4" ry="5" fill="#8B5E3C"/>
+    <!-- God complex - halo -->
+    <path d="M28 18 Q45 10 62 18" stroke="#FFD700" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <!-- Phone tweeting at 3am -->
+    <rect x="56" y="50" width="14" height="20" rx="2" fill="#222"/>
+    <rect x="57" y="52" width="12" height="14" rx="1" fill="#1da1f2"/>
+    <text x="63" y="62" text-anchor="middle" font-size="7" fill="white">𝕏</text>
+    <text x="5" y="28" font-size="11">😤</text>
+  </svg>`,
+
+  "jeff bezos": `<svg viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg">
+    <!-- Body - suit -->
+    <rect x="20" y="57" width="50" height="31" rx="8" fill="#1a237e"/>
+    <!-- Amazon smile logo on tie -->
+    <rect x="43" y="57" width="4" height="20" rx="1" fill="#FF9900"/>
+    <path d="M40 70 Q45 74 50 70" stroke="#FF9900" stroke-width="2" fill="none"/>
+    <!-- Head - BALD and buff -->
+    <ellipse cx="45" cy="37" rx="21" ry="22" fill="#f0c070"/>
+    <!-- Bald shine -->
+    <ellipse cx="38" cy="26" rx="5" ry="3" fill="white" opacity="0.3"/>
+    <!-- No hair - just bald! -->
+    <!-- Eyebrows - raised -->
+    <path d="M29 28 Q36 25 40 28" stroke="#8B6914" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M50 28 Q54 25 61 28" stroke="#8B6914" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <!-- Eyes - intense billionaire stare -->
+    <ellipse cx="35" cy="35" rx="5.5" ry="5" fill="white"/>
+    <ellipse cx="55" cy="35" rx="5.5" ry="5" fill="white"/>
+    <circle cx="36" cy="36" r="3.5" fill="#2c2c2c"/>
+    <circle cx="56" cy="36" r="3.5" fill="#2c2c2c"/>
+    <circle cx="37" cy="35" r="1.2" fill="white"/>
+    <circle cx="57" cy="35" r="1.2" fill="white"/>
+    <!-- Big grin -->
+    <path d="M32 49 Q45 58 58 49 Q45 60 32 49Z" fill="#cc8844"/>
+    <path d="M32 49 Q45 55 58 49" stroke="white" stroke-width="1.5" fill="none"/>
+    <!-- Ears -->
+    <ellipse cx="24" cy="37" rx="4" ry="5" fill="#f0c070"/>
+    <ellipse cx="66" cy="37" rx="4" ry="5" fill="#f0c070"/>
+    <!-- Buff arms -->
+    <ellipse cx="16" cy="66" rx="7" ry="9" fill="#f0c070"/>
+    <ellipse cx="74" cy="66" rx="7" ry="9" fill="#f0c070"/>
+    <!-- Rocket ship small -->
+    <text x="60" y="25" font-size="14">🚀</text>
+    <!-- Dollar signs floating -->
+    <text x="5" y="40" font-size="10" fill="#FFD700">💰</text>
+  </svg>`,
+
+  "kylie jenner": `<svg viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg">
+    <!-- Body - designer outfit -->
+    <rect x="18" y="57" width="54" height="31" rx="10" fill="#2d2d2d"/>
+    <!-- KJ monogram -->
+    <text x="45" y="76" text-anchor="middle" font-size="9" fill="#d4af37" font-weight="bold">KJ</text>
+    <!-- Head -->
+    <ellipse cx="45" cy="36" rx="20" ry="22" fill="#c8956c"/>
+    <!-- Long dark hair -->
+    <path d="M25 28 Q22 52 24 70 Q30 76 34 73 Q31 62 29 48 Q27 36 25 28Z" fill="#0d0500"/>
+    <path d="M65 28 Q68 52 66 70 Q60 76 56 73 Q59 62 61 48 Q63 36 65 28Z" fill="#0d0500"/>
+    <path d="M25 26 Q30 13 45 12 Q60 13 65 26 Q58 18 45 18 Q32 18 25 26Z" fill="#0d0500"/>
+    <!-- Eyes - overdone makeup -->
+    <ellipse cx="36" cy="33" rx="7" ry="6" fill="white"/>
+    <ellipse cx="54" cy="33" rx="7" ry="6" fill="white"/>
+    <circle cx="37" cy="34" r="4" fill="#4a2800"/>
+    <circle cx="55" cy="34" rx="4" r="4" fill="#4a2800"/>
+    <circle cx="38.5" cy="33" r="1.5" fill="white"/>
+    <circle cx="56.5" cy="33" r="1.5" fill="white"/>
+    <!-- Heavy lashes -->
+    <path d="M29 28 Q36 26 43 28 L44 25 Q37 23 29 28Z" fill="#0d0500"/>
+    <path d="M47 28 Q54 26 61 28 L62 25 Q55 23 47 28Z" fill="#0d0500"/>
+    <!-- OVERSIZED lips - the signature -->
+    <path d="M30 47 Q45 40 60 47 Q45 57 30 47Z" fill="#e8335a"/>
+    <path d="M30 47 Q45 52 60 47" stroke="#c02040" stroke-width="1.5" fill="none"/>
+    <path d="M36 47 Q45 44 54 47" stroke="#ff6688" stroke-width="1" fill="none" opacity="0.6"/>
+    <!-- Ears with big earrings -->
+    <ellipse cx="25" cy="36" rx="3.5" ry="4.5" fill="#c8956c"/>
+    <ellipse cx="65" cy="36" rx="3.5" ry="4.5" fill="#c8956c"/>
+    <ellipse cx="25" cy="43" rx="4" ry="6" fill="#d4af37"/>
+    <ellipse cx="65" cy="43" rx="4" ry="6" fill="#d4af37"/>
+    <!-- Lip kit product -->
+    <text x="5" y="72" font-size="11">💄</text>
+    <!-- Selfie phone -->
+    <rect x="62" y="48" width="12" height="18" rx="2" fill="#222"/>
+    <rect x="63" y="50" width="10" height="12" rx="1" fill="#555"/>
+    <circle cx="68" cy="69" r="1.5" fill="#888"/>
+  </svg>`
+};
+
+// Default avatar for unknown celebs
+function getDefaultAvatar(name) {
+  const initials = name.split(' ').map(w=>w[0]).join('').toUpperCase().substring(0,2);
+  const colors = ['#ff4500','#ff6b35','#ff8c00','#ffa500','#cc0000'];
+  const color = colors[name.length % colors.length];
+  return `<svg viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="45" cy="35" r="22" fill="${color}" opacity="0.2"/>
+    <circle cx="45" cy="35" r="22" fill="none" stroke="${color}" stroke-width="2"/>
+    <text x="45" y="43" text-anchor="middle" font-size="22" fill="${color}" font-weight="bold">${initials}</text>
+    <rect x="20" y="58" width="50" height="28" rx="8" fill="${color}" opacity="0.15"/>
+    <text x="45" y="78" text-anchor="middle" font-size="20">🔥</text>
+  </svg>`;
+}
+
+// ── ROAST DATA ────────────────────────────────────────────────
+const roasts = {
+  "elon musk": {
+    savage: ["Elon Musk dreamed of going to Mars — probably because he's already destroyed one planet and needs a backup. Twitter is falling apart on Earth, and he's out here planning to ruin a second world. He bought Tesla, SpaceX, and Twitter all at once — and ran all three the same way: straight into the ground. If that's engineering, I'm an engineer too.","Elon's vision for X was the 'everything app' — he started with Twitter, and then users did everything to get away from it. He spent $44 billion on a website and then added 'Community Notes' to his own tweets. Truly visionary leadership at its finest.","This guy builds rockets and calls himself the 'real life Iron Man' — but Iron Man never fired his own employees via a tweet at 2am. Elon did that on a Tuesday like it was nothing."],
+    funny: ["Elon Musk bought Twitter, changed the name, changed the logo, and half the users ran away. Sounds exactly like my last relationship! And he still says 'engagement is up.' What engagement, bro — the tumbleweeds?","This man sends rockets into space but named his car the 'Cybertruck' — which looks like Microsoft Paint's first attempt at a vehicle. Where was the design team? On Mars already?","Elon has 11 kids — apparently he thinks like SpaceX: the more launches, the better! Someone clearly skipped the family planning seminar."],
+    sarcastic: ["Oh wow, Elon Musk — the man who single-handedly saved free speech by buying a platform and then banning everyone who criticized him. A true beacon of consistency and freedom.","Tesla's self-driving cars are so safe they only crash when someone is driving them. Truly revolutionary technology. Groundbreaking safety record, really impressive stuff.","Elon wants to build a human colony on Mars — because obviously you should destroy one planet's economy before attempting a second one. Long-term strategic thinking at its best."],
+    wholesome: ["Say what you want about Elon, the man genuinely wants to take humanity to the stars. His ambition is so large it accidentally breaks everything around it — but hey, at least he's aiming high!","Elon Musk is proof that with enough confidence, you can do absolutely anything — including buy a social media platform on a dare and turn it into a global conversation. Chaotic? Yes. Boring? Never.","Deep down, Elon just wants to make the world better. He's going about it in the most chaotic way possible, but the passion is real. We just wish the execution was as polished as his rockets."]
+  },
+  "donald trump": {
+    savage: ["Donald Trump said he knows 'the best words' — and then tweeted 'covfefe.' My 3-year-old niece has a better vocabulary. He declared bankruptcy 4 times and then promised to fix America's economy. The man can't balance his own checkbook!","He lives in Mar-a-Lago, everything is gold, calls himself a billionaire — then tells a court he can't afford his legal fees. What kind of math is that? Fire your accountant immediately.","Trump's hair is the world's greatest unsolved mystery — 7 people, 3 hours, and it still looks like he got struck by lightning. With all that money, a better hairstylist isn't an option?"],
+    funny: ["Trump wanted to build a wall on the Mexican border — but couldn't even keep his Twitter wall up. That got banned! Not by Mexico, by his own country. The irony writes itself.","This man says 'fake news' about literally everything. Fight with his wife? Fake news. Didn't pay taxes? Fake news. Looked in the mirror? FAKE NEWS! It's his solution to everything.","Trump University — the prestigious institution that got shut down for fraud. 'You're hired!' — just kidding, you're getting sued. Classic Trump experience, five stars."],
+    sarcastic: ["Ah yes, Donald Trump — the man who calls everyone else corrupt while having more legal cases than most law school textbooks. Truly the pinnacle of inspirational leadership.","Trump wants to make America 'Great Again' — meaning back to when he was in power? Setting yourself as the benchmark for greatness is certainly a choice. Very humble indeed.","Oh of course he's a billionaire — a billionaire who crowdfunds his legal fees. The most relatable wealthy person in history. A true man of the people, really."],
+    wholesome: ["Love him or hate him, Trump genuinely believes he's fighting for the forgotten people. That conviction, however messy, has resonated with millions. That kind of passion is rare in politics.","Trump built a business empire and grew it into a global brand. Say what you will, the hustle is undeniable. The method is just a bit unconventional.","Donald Trump taught the world one thing: authenticity, even imperfect authenticity, connects with people. Nobody ever called him boring, and in today's world, that's actually worth something."]
+  },
+  "kim kardashian": {
+    savage: ["Kim Kardashian became famous from a leaked video — and then turned that 'career' into a $1.8 billion company. Meaning she's smarter at business than most of us, and that realization is genuinely painful to sit with.","Kim studied law — good for her. But seriously, when you're trying to pass the bar exam and your sister's show is literally called 'Keeping Up,' focus must be a challenge. Still, props for trying.","Kim's 72-day marriage to Kris Humphries was shorter than some of my gym memberships. At least she was honest about it — 'scheduling conflict with production.' Very professional approach to matrimony."],
+    funny: ["Kim Kardashian got divorced in 72 days — my phone's screen protector lasted longer! And she still made millions off the whole thing. Business is business, I suppose.","Kim wears so much makeup that face recognition software just gives up — 'Error: Too many filters detected. Is this a human or a masterpiece?' Honestly, both.","Kim wore Marilyn Monroe's dress to the Met Gala — and put the dress on a diet to fit into it. She put a DRESS on a diet. Next-level fashion logic that I cannot argue with."],
+    sarcastic: ["Kim Kardashian — the woman who turned doing absolutely nothing into a billion dollar empire. Some of us have degrees, work hard, grind daily — and then there's Kim. Life is perfectly fair.","Oh yes, Kim looks 'completely natural' — naturally after procedures totaling more than most people's mortgages. She was just born with lips that changed size between 2014 and 2015. Growth!","Kim studying law to free prisoners is noble. Although one could argue the real crime was that 72-day wedding special that aired on national television. Justice for viewers everywhere."],
+    wholesome: ["Kim Kardashian built an empire entirely on her own terms and never apologized for it. She turned fame into a business, and that takes a level of self-awareness most people underestimate.","The way Kim fought to pass the bar exam while running a billion-dollar company is actually inspiring. She didn't have to do that. She chose to, because she wanted to make a real difference.","Kim uses her platform to fight for criminal justice reform and has helped free people who were wrongfully imprisoned. Whatever you think of her fame, that work is genuinely meaningful."]
+  },
+  "cristiano ronaldo": {
+    savage: ["Cristiano Ronaldo spent his entire career proving he's the best — but without Messi to compete against, he's just the second best. And that is the thought that keeps him up at night, staring at his own museum.","He went to Saudi Arabia for 'competitive football.' Sure. Just like I go to retirement homes for 'career development.' The $200 million salary had absolutely nothing to do with it. Pure passion.","Ronaldo scored 800+ goals in his career but never won a World Cup. In the trophy world, he's like Amazon delivery — a lot comes in, but never at the right time."],
+    funny: ["Ronaldo spends 6 hours a day at the gym — and still misses penalties in big matches. Bro, abs don't kick the ball! Six pack won't save you in a shootout!","CR7 printed his own face on hotel towels — so every morning guests wake up and wipe their face with Cristiano's face. That's not branding, that's a health hazard.","Ronaldo's celebration: rip off the shirt and show the muscles. Rain, snow, freezing cold — shirt's coming off regardless! Is this football or a gym commercial?"],
+    sarcastic: ["Cristiano Ronaldo — the deeply humble footballer who named his hotels after himself, printed his face on towels, and built a museum dedicated to himself. Very low-key, understated guy.","Oh yes, moving to Saudi Arabia was absolutely about 'the challenge' and 'staying competitive' — zero connection to the reported $200 million annual salary. Pure love of the game.","CR7 cries when he loses and celebrates for five minutes when he wins. The most emotionally balanced, stable athlete in the history of sports. A true role model for children."],
+    wholesome: ["Cristiano Ronaldo came from nothing — a poor kid from Madeira who became the most decorated footballer on the planet through sheer, obsessive hard work. That story never gets old.","Love the drama or hate it, Ronaldo's dedication to his body and craft is extraordinary. At 38, competing at the highest level? That discipline is something every athlete respects.","Ronaldo donates millions anonymously to charity and has built schools in his hometown. The showmanship is loud, but the generosity is quiet. That balance is more admirable than people admit."]
+  },
+  "taylor swift": {
+    savage: ["Taylor Swift made 12 albums — and 11 of them are about ex-boyfriends. At this point, men are terrified to date her because a breakup means your life becomes a Billboard Hot 100 roast. Very expensive therapy for everyone involved.","Taylor's Eras Tour was so successful it economically impacted entire countries — but the carbon footprint from her private jet alone could power a small nation. Save the planet, Taylor!","Swifties treat Taylor like a goddess — and she's just a human being who breaks Spotify every time she has a breakup. Very goddess behavior, extremely relatable content."],
+    funny: ["Taylor has had so many boyfriends that her phone contacts are saved under 'Songs to Write.' Breakup = automatic studio session booked. The most efficient content pipeline in music history.","Taylor Swift has an Era for everything — Fearless Era, Red Era, Reputation Era. My ex had one era: 'Why Did I Think That Was A Good Idea' Era. No albums were made.","Taylor re-recorded her entire discography just to get her masters back — that's the kind of petty dedication most of us only dream about. Queen behavior, honestly. Respect."],
+    sarcastic: ["Taylor Swift writes songs about all her exes — because clearly the healthiest response to a breakup is to make $500 million from it. Very normal coping mechanism, highly recommend.","Oh Taylor 'doesn't have a private jet problem' — she just uses it for 13-minute flights. For environmental reasons, obviously. Every little bit helps when saving the planet.","The way Swifties analyze every Taylor lyric like it's ancient scripture — 'She wore RED shoes in verse 2 which CLEARLY means...' Ma'am. She just liked the shoes. Please go outside."],
+    wholesome: ["Taylor Swift has spent 20 years proving that you can be exactly who you are — unfiltered, emotional, dramatic, and ambitious — and build the biggest fanbase on earth. That's genuinely inspiring.","The way Taylor fights for artists' rights and ownership of their work has changed the industry forever. She chose to go to war for her masters, for herself and every artist after her.","Taylor Swift has given more to her fans — surprise drops, personal letters, secret sessions, donations — than almost any artist alive. The loyalty she gets is earned, every single bit of it."]
+  },
+  "shah rukh khan": {
+    savage: ["Shah Rukh Khan has been doing the same arm-spread pose for 30 years — bro, learn a new move! Every film, same pose, same smile, same dialogue. Variety is the spice of life, sir!","He lives in Mannat, earns crores — but every single interview is 'I'm just a small-town boy from Delhi.' You have been the biggest star in India for three decades. The humble act has an expiry date.","SRK's son made his debut, flopped — and SRK said 'he's hardworking.' That's not how nepotism interviews work. The audience already knows what happened. Be honest!"],
+    funny: ["SRK has been chasing heroines in every film — at 57, maybe start chasing the doctor instead. Knee replacement might be the next blockbuster in his life!","Shah Rukh spreads his arms so wide that airport security flags him every time — 'Sir, your wingspan exceeds regulation width, please fold.' New aviation hazard discovered.","SRK has played so many romantic heroes that his fans are genuinely disappointed by reality — because real men don't show up in the rain with a boombox. He set impossible standards!"],
+    sarcastic: ["Shah Rukh Khan — the man who plays a lover, a terrorist, a scientist, and a dwarf, all with the exact same facial expression. Versatility at its absolute peak. Method acting redefined.","Oh yes, SRK is 'very humble' — he just happened to name his house 'Mannat' and put it on every tourist map in Mumbai. Listed on Google Maps. So incredibly modest.","Every SRK interview: 'I'm just a small boy from Delhi.' Sir, you have been India's biggest star for 30 straight years. The humble origin story has a very generous expiry date."],
+    wholesome: ["Shah Rukh Khan came from nothing — lost both parents young, arrived in Mumbai with dreams and almost no money — and became the King of Bollywood on talent and relentless charm. Extraordinary journey.","SRK's wit and intelligence in interviews is genuinely unmatched. No notes, no PR handler, just sharp humor and real warmth. He makes everyone around him feel like the most important person in the room.","Shah Rukh Khan has quietly funded cancer treatments, flood relief, and education programs for decades — with zero press releases. The man behind the stardom is far more generous than the headlines show."]
+  },
+  "messi": {
+    savage: ["Lionel Messi only won one World Cup — in 2022, at age 35. Meaning he spent 20 years as the world's best player and collected the biggest trophy exactly once. Ronaldo fans have been living off that single statistic ever since.","Messi left Barcelona, went to Paris — flopped. Went to Miami — MLS. That's not a career trajectory, that's a retirement itinerary with very good weather.","Messi is so quiet at press conferences that journalists caption it as a news event: 'Messi speaks!' He communicates through football alone — for everything else, even Google Translate gives up."],
+    funny: ["Messi is playing in MLS now — which is basically our neighborhood Sunday league with better grass. Retirement in absolute style, full marks for the sunset destination.","Messi speaks so little that I genuinely believe his entire vocabulary is: 'pass,' 'goal,' and 'gracias.' Simple life, remarkable results. Efficient communication strategy.","Argentinians treat Messi like a deity — people literally go to church in his jersey. Is that religious devotion or the most dedicated fan club on earth?"],
+    sarcastic: ["Messi is 'the greatest of all time' — who just happened to need Xavi, Iniesta, Neymar, Suarez, and an entire golden generation of teammates. Very self-made legend indeed.","Oh Messi is so humble and quiet — he just quietly signed the most expensive contracts in football history and quietly had an airport named after him. Very understated success.","The way football fans debate Messi vs Ronaldo like it determines world peace — gentlemen, they are both retired millionaires living their best lives. Please touch some grass."],
+    wholesome: ["Lionel Messi is the greatest argument that talent, combined with total dedication and zero ego, can take a human being further than anyone imagined. Eight Ballon d'Ors. That's a life's work.","Messi's silence says everything. No drama, no controversy, no self-promotion — just football, family, and the quiet dignity of someone who knows exactly who they are. The world could learn from that.","When Messi finally lifted the World Cup in 2022, a billion people cried — people who had no connection to Argentina, who just love football and wanted to see a great man get the ending he deserved."]
+  },
+  "kanye west": {
+    savage: ["Kanye West declared himself God — and then posted hateful content online. That's not very God-like behavior, sir. Major rebranding needed. PR team needs a raise or a resignation.","He launched Yeezy, lost the Adidas deal, then self-distributed — Kanye's business model is simple: keep doing the wrong thing until everything collapses, then be surprised. Innovative approach.","Kanye married Kim Kardashian — the world's two most 'humble' people in one relationship. Combined ego so large the marriage certificate ran out of space. Court records are fascinating reading."],
+    funny: ["Kanye ran for president — won zero states. That's not a campaign, that's a very expensive press release. Sequel announced for 2028, nobody asked for it.","Kanye tweets philosophy at 3am — bro, sleep! Twitter therapy is not working! Try melatonin before solving the human condition online at midnight.","Yeezy shoes cost $500+ — and look like an architecture student's first sketch. But they sell out instantly. Consumer psychology is genuinely wild."],
+    sarcastic: ["Kanye West — the deeply humble artist who interrupted Taylor Swift's acceptance speech to announce Beyoncé deserved it. Such a consistent, lifelong champion of women everywhere. Truly.","Oh yes, Kanye is a 'genius' — a genius who lost a billion dollar partnership through sheer, determined effort. That's not genius. That's just very expensive self-sabotage with excellent shoes.","Kanye named his kids North, Saint, Chicago, and Psalm. The next one will clearly be named 'Tax Write-Off West.' Very consistent creative naming philosophy throughout."],
+    wholesome: ["Whatever the controversies, Kanye West genuinely changed music forever — College Dropout, Graduation, My Beautiful Dark Twisted Fantasy are masterpieces that defined a generation. That talent is real.","Kanye's fashion vision has influenced every major designer for the last decade. When the history of 21st century style is written, he'll be in the first chapter regardless of everything else.","Beneath all the chaos, Kanye is a deeply emotional human being who processes his pain loudly and publicly — which is messy, but also profoundly honest in a world of perfectly managed personas."]
+  },
+  "jeff bezos": {
+    savage: ["Jeff Bezos built Amazon — and couldn't give warehouse workers a bathroom break. Before going to space, maybe fix things on the ground first? Just a thought, Jeff.","Jeff was the world's richest man — then gave half of Amazon away in a divorce. MacKenzie Scott donated that money to charity within months. Basically, MacKenzie lived the better life from both halves.","Bezos's rocket shape was intentional — his own engineers formally protested the design. If your engineers are filing complaints about the shape of the rocket, maybe listen to the engineers, Jeff."],
+    funny: ["Bezos went bald, hit the gym, bought a yacht — classic billionaire breakup recovery plan. Divorce glow-up executed perfectly. Heartbreak transformation fully complete, 10/10.","Amazon delivery estimate: '2 hours' — actual delivery: 'Somewhere between now and your grandchildren's graduation.' Same Amazon, different realities entirely.","Bezos went to space for 11 minutes and spent $5 billion doing it. I don't leave the house for 11 minutes without calculating if it's worth it. Different scales of decision-making entirely."],
+    sarcastic: ["Jeff Bezos — the generous philanthropist who donated $100 million to charity after personally making $75 billion in a single year. Such tremendous, heartfelt sacrifice. The math is very inspiring.","Oh yes, Blue Origin is 'democratizing space travel' — for the accessible price of $450,000 per seat. Very democratic. Space for the people! All the people with half a million dollars spare.","Amazon's mission is to be 'Earth's most customer-centric company' — which is why canceling Prime requires a law degree and thirty minutes of your life. Customer first, always, forever, no exit."],
+    wholesome: ["Jeff Bezos built something that genuinely changed how the entire world shops, reads, watches, and stores data. Whatever the criticisms, the scale of that achievement is historically significant.","The fact that Bezos started Amazon in a garage and built it into the world's most valuable company is a legitimate entrepreneurial story. The vision was extraordinary from day one.","Bezos funds climate research, space exploration, and education programs at a scale that few humans in history have managed. The ambition to leave the world better cannot be easily dismissed."]
+  },
+  "kylie jenner": {
+    savage: ["Kylie Jenner was called a 'self-made billionaire' — when your sister's tape made the family famous, your mom is your PR manager, and a TV show gave you a decade of free platform, 'self-made' takes on a creative new definition.","Kylie Lip Kits blew up precisely because she denied having lip filler for years — and when she finally admitted it, the market dipped. Business lesson: build hype on mystery, confirm after IPO.","She named her daughter Stormi — all that wealth, all those resources, and the name is a weather event. Was the naming committee on vacation? Asking for no particular reason."],
+    funny: ["Kylie is 'self-made' — she just needed one reality show, one famous family, one manager mom, and fifteen years of free press. Just the basics! Definition of self-made is always evolving.","The academic discourse around Kylie's lips between 2014 and 2016 was more intense than most postgraduate thesis discussions. Cambridge researchers reportedly took notes. Serious study.","Kylie posts a 'casual' photo — three hours of makeup, two photographers, one lighting director, zero casual. Candid photography has never been the same since."],
+    sarcastic: ["Kylie Jenner is a 'self-made billionaire' in the same way that a trust fund kid who opens a restaurant is a 'self-made restaurateur.' The hustle exists — the starting line was just different.","Oh yes, Kylie looks 'completely natural' — naturally, after procedures. She was simply born with lips that changed size between ages 16 and 17. Just normal puberty things. Very relatable.","The Kardashian-Jenner family teaches us that fame is a business, privacy is a product, and authenticity is a brand strategy. Wholesome family values for the content generation."],
+    wholesome: ["Kylie Jenner turned her platform into a genuine beauty empire entirely on her own vision — and the products actually work. Building a billion-dollar brand takes real instinct and relentless execution.","At 26, Kylie has accomplished more than most people will in a lifetime. The circumstances of her birth were fortunate — but the work she's put into building something lasting is genuinely her own.","Kylie has quietly donated millions to healthcare workers, community relief funds, and charitable causes. The cameras don't always catch the generosity — but it's consistently there, which matters more."]
+  }
+};
+
+const aliases = {
+  "cr7":"cristiano ronaldo","ronaldo":"cristiano ronaldo","musk":"elon musk",
+  "trump":"donald trump","kim k":"kim kardashian","kim":"kim kardashian",
+  "taylor":"taylor swift","srk":"shah rukh khan","shahrukh":"shah rukh khan",
+  "shah rukh":"shah rukh khan","kanye":"kanye west","ye":"kanye west",
+  "bezos":"jeff bezos","kylie":"kylie jenner","leo messi":"messi",
+  "lionel messi":"messi","cristiano":"cristiano ronaldo"
+};
+
+const popularNames = ["Elon Musk","Donald Trump","Kim Kardashian","Cristiano Ronaldo","Taylor Swift","Shah Rukh Khan","Messi","Kanye West","Jeff Bezos","Kylie Jenner"];
+
+let selectedStyle = 'savage';
+let currentRoast = '';
+let currentCeleb = '';
+
+const chipsEl = document.getElementById('chips');
+popularNames.forEach(name => {
+  const c = document.createElement('span');
+  c.className = 'chip';
+  c.textContent = name;
+  c.onclick = () => { document.getElementById('celeb-input').value = name; };
+  chipsEl.appendChild(c);
+});
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    selectedStyle = tab.dataset.style;
+  });
+});
+
+document.getElementById('celeb-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doRoast();
+});
+
+function normalize(name) {
+  return aliases[name.toLowerCase().trim()] || name.toLowerCase().trim();
+}
+
+function doRoast() {
+  const raw = document.getElementById('celeb-input').value.trim();
+  if (!raw) {
+    document.getElementById('celeb-input').focus();
+    document.getElementById('celeb-input').style.borderColor = '#ff4500';
+    setTimeout(() => document.getElementById('celeb-input').style.borderColor = '', 1200);
+    return;
+  }
+  const key = normalize(raw);
+  const data = roasts[key];
+  document.getElementById('result-card').classList.remove('visible');
+  document.getElementById('not-found').classList.remove('visible');
+
+  if (!data) {
+    document.getElementById('nf-name').textContent = raw;
+    document.getElementById('not-found').classList.add('visible');
+    document.getElementById('not-found').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    return;
+  }
+
+  const lines = data[selectedStyle] || data['savage'];
+  const roastText = lines[Math.floor(Math.random() * lines.length)];
+  currentCeleb = raw;
+  currentRoast = roastText;
+
+  const styleLabels = { savage:'💀 Savage', funny:'😂 Funny', sarcastic:'😏 Sarcastic', wholesome:'😇 Wholesome' };
+
+  // Set avatar
+  const avatarSVG = avatars[key] || getDefaultAvatar(raw);
+  document.getElementById('avatar-wrap').innerHTML = avatarSVG;
+
+  document.getElementById('res-name').textContent = raw.toUpperCase();
+  document.getElementById('res-style').textContent = styleLabels[selectedStyle];
+
+  const sentences = roastText.match(/[^.!?]+[.!?]+/g) || [roastText];
+  const lastLine = sentences.pop();
+  const body = sentences.join(' ');
+
+  document.getElementById('roast-body').innerHTML =
+    `<p>${body}</p><div class="killer-line">"${lastLine.trim()}"</div>`;
+
+  document.getElementById('result-card').classList.add('visible');
+  document.getElementById('result-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  const heat = Math.floor(Math.random() * 20) + 75;
+  document.getElementById('heat-fill').style.width = '0%';
+  setTimeout(() => {
+    document.getElementById('heat-fill').style.width = heat + '%';
+    document.getElementById('heat-num').textContent = heat + '°C 🔥';
+  }, 300);
+
+  const cb = document.getElementById('copy-btn');
+  cb.textContent = '📋 Copy';
+  cb.classList.remove('copied');
+}
+
+function copyIt() {
+  if (!currentRoast) return;
+  navigator.clipboard.writeText(`🔥 ${currentCeleb} Roast:\n\n${currentRoast}\n\n— Celebrity Roast AI`).then(() => {
+    const cb = document.getElementById('copy-btn');
+    cb.textContent = '✅ Copied!';
+    cb.classList.add('copied');
+    setTimeout(() => { cb.textContent = '📋 Copy'; cb.classList.remove('copied'); }, 2000);
+  });
+}
+
+function shareIt() {
+  if (!currentRoast) return;
+  const text = `🔥 ${currentCeleb} just got ROASTED!\n\n${currentRoast.substring(0,200)}...\n\nTry Celebrity Roast AI! 🔥`;
+  if (navigator.share) {
+    navigator.share({ title: 'Celebrity Roast AI 🔥', text });
+  } else { copyIt(); }
+}
+</script>
+</body>
+</html>
