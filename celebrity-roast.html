@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Celebrity Roast AI 🔥</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,400;0,600;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fire: #ff4500;
+    --gold: #ffd700;
+    --dark: #0a0a0a;
+    --card: #141414;
+    --text: #f0f0f0;
+    --muted: #777;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 15% 85%, rgba(255,69,0,0.12) 0%, transparent 50%),
+      radial-gradient(ellipse at 85% 15%, rgba(255,165,0,0.08) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .container { max-width: 680px; margin: 0 auto; padding: 40px 20px 80px; position: relative; z-index: 1; }
+  .header { text-align: center; margin-bottom: 44px; animation: fadeDown 0.6s ease; }
+  .fire-emoji { font-size: 60px; display: block; animation: flicker 1.4s ease-in-out infinite alternate; margin-bottom: 6px; }
+  @keyframes flicker {
+    0% { transform: scale(1) rotate(-2deg); filter: brightness(1); }
+    100% { transform: scale(1.1) rotate(2deg); filter: brightness(1.3); }
+  }
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(50px, 12vw, 84px);
+    letter-spacing: 3px;
+    background: linear-gradient(135deg, #ff4500 0%, #ffd700 50%, #ff6b35 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    line-height: 1; margin-bottom: 10px;
+  }
+  .subtitle { color: var(--muted); font-size: 13px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; }
+  .search-wrap { position: relative; margin-bottom: 16px; }
+  .search-wrap input {
+    width: 100%;
+    background: var(--card);
+    border: 1.5px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 16px 20px 16px 48px;
+    font-size: 17px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-wrap input:focus { border-color: var(--fire); }
+  .search-wrap input::placeholder { color: var(--muted); }
+  .search-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-size: 18px; pointer-events: none; }
+  .style-tabs { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 4px; }
+  .style-tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex-shrink: 0;
+    background: rgba(255,255,255,0.04);
+    border: 1.5px solid rgba(255,255,255,0.08);
+    border-radius: 99px;
+    padding: 8px 18px;
+    font-size: 13px; font-weight: 700;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .tab:hover { border-color: rgba(255,69,0,0.4); color: var(--text); }
+  .tab.active { background: rgba(255,69,0,0.15); border-color: var(--fire); color: #fff; }
+  .roast-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #ff4500, #ff7235);
+    border: none; border-radius: 14px;
+    padding: 18px; font-size: 20px;
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 4px; color: #fff;
+    cursor: pointer; transition: all 0.2s;
+    margin-bottom: 28px;
+    box-shadow: 0 8px 32px rgba(255,69,0,0.3);
+  }
+  .roast-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(255,69,0,0.45); }
+  .roast-btn:active { transform: scale(0.98); }
+  .section-label { font-size: 11px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
+  .chip {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 99px; padding: 7px 16px;
+    font-size: 13px; color: var(--muted);
+    cursor: pointer; transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .chip:hover { background: rgba(255,69,0,0.1); border-color: rgba(255,69,0,0.35); color: var(--text); }
+  .result-card {
+    background: var(--card);
+    border: 1px solid rgba(255,69,0,0.25);
+    border-radius: 20px; padding: 28px;
+    display: none; position: relative; overflow: hidden;
+    animation: popIn 0.45s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .result-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, #ff4500, #ffd700, #ff6b35);
+  }
+  .result-card.visible { display: block; }
+  .roast-top { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+  .celeb-badge {
+    background: linear-gradient(135deg, rgba(255,69,0,0.2), rgba(255,165,0,0.15));
+    border: 1px solid rgba(255,69,0,0.35);
+    border-radius: 8px; padding: 5px 14px;
+    font-size: 13px; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 1px;
+    color: var(--gold);
+  }
+  .style-badge {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 6px; padding: 5px 12px;
+    font-size: 12px; color: var(--muted); font-weight: 600;
+  }
+  .roast-text { font-size: 16px; line-height: 1.75; color: #ddd; }
+  .roast-text p { margin-bottom: 14px; }
+  .killer-line {
+    margin-top: 18px; padding: 16px 20px;
+    background: rgba(255,69,0,0.08);
+    border-left: 3px solid var(--fire);
+    border-radius: 0 10px 10px 0;
+    font-size: 16px; font-weight: 700; font-style: italic;
+    color: #ff8c69;
+  }
+  .heat-wrap { margin-top: 22px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.06); }
+  .heat-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .heat-num { font-family: 'Bebas Neue', sans-serif; font-size: 26px; color: var(--gold); }
+  .heat-bg { background: rgba(255,255,255,0.06); border-radius: 99px; height: 7px; overflow: hidden; }
+  .heat-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #ff4500, #ffd700); transition: width 1.2s cubic-bezier(0.34,1.56,0.64,1); width: 0%; }
+  .actions { display: flex; gap: 8px; margin-top: 20px; }
+  .act-btn {
+    flex: 1; background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 10px; padding: 11px 8px;
+    color: var(--text); font-size: 13px; font-weight: 600;
+    font-family: 'DM Sans', sans-serif; cursor: pointer;
+    transition: all 0.2s; text-align: center;
+  }
+  .act-btn:hover { background: rgba(255,255,255,0.09); }
+  .act-btn.copied { background: rgba(0,200,100,0.12); border-color: rgba(0,200,100,0.3); color: #00c864; }
+  .not-found {
+    text-align: center; padding: 32px 20px;
+    background: var(--card); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px; display: none; margin-top: 24px;
+  }
+  .not-found.visible { display: block; }
+  .not-found .big { font-size: 40px; margin-bottom: 12px; }
+  .not-found p { color: var(--muted); font-size: 15px; line-height: 1.6; }
+  .not-found strong { color: var(--text); }
+  .footer { text-align: center; margin-top: 48px; color: #444; font-size: 12px; letter-spacing: 1px; }
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes popIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <span class="fire-emoji">🔥</span>
+    <h1>Celebrity Roast AI</h1>
+    <p class="subtitle">No mercy. No filter. Pure fire.</p>
+  </div>
+  <div class="search-wrap">
+    <span class="search-icon">🎤</span>
+    <input type="text" id="celeb-input" placeholder="Celebrity ka naam likho..." maxlength="60" />
+  </div>
+  <div class="style-tabs">
+    <button class="tab active" data-style="savage">💀 Savage</button>
+    <button class="tab" data-style="funny">😂 Funny</button>
+    <button class="tab" data-style="sarcastic">😏 Sarcastic</button>
+    <button class="tab" data-style="desi">🇵🇰 Desi Style</button>
+  </div>
+  <button class="roast-btn" onclick="doRoast()">🔥 ROAST KARO!</button>
+  <div class="section-label">🔥 Popular Choices</div>
+  <div class="chips" id="chips"></div>
+  <div class="result-card" id="result-card">
+    <div class="roast-top">
+      <span class="celeb-badge" id="res-name">—</span>
+      <span class="style-badge" id="res-style">—</span>
+      <span style="color:var(--muted);font-size:13px">got roasted 🔥</span>
+    </div>
+    <div class="roast-text" id="roast-body"></div>
+    <div class="heat-wrap">
+      <div class="heat-row">
+        <span class="section-label" style="margin:0">🌡️ Heat Level</span>
+        <span class="heat-num" id="heat-num">—</span>
+      </div>
+      <div class="heat-bg"><div class="heat-fill" id="heat-fill"></div></div>
+    </div>
+    <div class="actions">
+      <button class="act-btn" id="copy-btn" onclick="copyIt()">📋 Copy</button>
+      <button class="act-btn" onclick="shareIt()">📤 Share</button>
+      <button class="act-btn" onclick="doRoast()">🔄 Again</button>
+    </div>
+  </div>
+  <div class="not-found" id="not-found">
+    <div class="big">🤔</div>
+    <p>Yaar <strong id="nf-name"></strong> ka roast abhi database mein nahi hai!<br><br>
+    Neeche se koi aur celebrity choose karo. 👇</p>
+  </div>
+  <div class="footer">Made with 🔥 by Celebrity Roast AI</div>
+</div>
+<script>
+const roasts = {
+  "elon musk": {
+    savage: ["Elon Musk ne Mars pe jaane ka sapna dekha — shayad woh pehla insaan hoga jo ek nahi, do planets barbaad karega. Zameen pe Twitter toot rahi hai, aur woh soch rahe hain dusri duniya loot lete hain. Is aadmi ne ek saath Tesla, SpaceX, aur Twitter khareeda — aur teeno ko ek hi andaaz mein chalaya: seedha zameen par gira ke. Agar yeh engineering hai, toh main bhi engineer hoon.","Elon ka X ka vision tha 'everything app' — Twitter se shuru kiya, aur phir users ne 'everything' chhod ke chale gaye. $44 billion mein ek website khareed ke phir uss pe 'Community Notes' lagwata hai apne hi tweets pe. Congratulations on the vision, sir.","Yeh banda rockets banata hai aur khud ko 'real life Iron Man' kehta hai — lekin Iron Man ne kabhi apne hi company ke employees ko Twitter pe fire nahi kiya. Elon ne woh bhi kar diya."],
+    funny: ["Elon Musk ne Twitter kharida, naam badla, logo badla, aur half se zyada log bhaag gaye. Bhai yeh toh meri shaadi ki kahani hai! Aur phir bhi woh kehte hain 'engagement is up'. Kaunsi engagement bhai, sab toh gone hain!","Yeh banda rockets bana ke antariksh mein bhejta hai — lekin apni car ka naam 'Cybertruck' rakha jo dekhne mein Microsoft Paint ka pehla drawing lagta hai. Design team kahan thi?","Elon ke 11 bachche hain — apparently woh SpaceX ki tarah sochte hain: jitni zyada launches utna better! Population control ka concept inhone skip kar diya."],
+    sarcastic: ["Oh wow, Elon Musk — the man who single-handedly saved free speech by buying a platform and then banning people who criticized him. Truly, a beacon of freedom for all. Very consistent policy.","Tesla ki self-driving cars itni safe hain ke woh sirf tab accident karti hain jab koi drive kar raha hota hai. Revolutionary technology, really. Absolutely groundbreaking safety record.","Elon Mars pe human colony banana chahte hain — kyunki zahir hai pehle ek planet ki economy tabah karni chahiye phir doosri try karni chahiye. Strategic long-term thinking."],
+    desi: ["Elon bhai ne Twitter kharida jaise hum log used car khareedtey hain — bina achi tarha check kiye, aur phir rona aya ke engine kharab nikla! Ab $44 billion ki second hand gaadi chalao bhai!","Yeh banda rockets Mars pe bhejta hai lekin Twitter ka server down rehta hai. Bhai pehle ghar ka masla theek karo phir bahar ki sochna! Priorities theek karo!","Tesla itni mehengi gaadi hai ke logo ki jeb khali ho jaati hai — phir Elon kehta hai 'environment save karo'. Bhai pehle mera wallet save ho, phir environment ki sochta hoon!"]
+  },
+  "donald trump": {
+    savage: ["Donald Trump ne kaha woh 'best words' jaanta hai — aur phir 'covfefe' tweet kiya. Dost, yeh toh meri 3 saal ki bhanji bhi nahi likhti. 4 baar bankruptcy declare ki — aur phir America ka economy theek karne ka promise kiya. Woh toh khud apna balance sheet nahi sambhal sakta!","Mar-a-Lago mein rehta hai, gold ka sab kuch, 'billionaire' kehta hai — phir bhi court mein kehta hai afford nahi kar sakta. Bhai yeh kaunsi maths hai? Accountant badlo please.","Trump ka hair style duniya ka sabse bada mystery hai — 7 log, 3 hours, aur phir bhi lagta hai bijli ka jhatka laga ho. Itne paise hain toh achi hairstylist nahi milti?"],
+    funny: ["Trump ne Wall banana chaha Mexico border pe — lekin apne Twitter account ki wall nahi bana sake, woh toh ban ho gayi! Social media se nahi, apni hi party ne kiya! Irony ka koi jawab nahi.","Yeh aadmi har roz 'fake news' kehta hai — even apni hi problems ke baare mein. Biwi se jhagda hua? Fake news. Tax nahi bhara? Fake news. Mirror mein dekha? FAKE NEWS!","Trump University — the prestigious institution that got shut down for fraud. 'You're hired!' — just kidding, you're sued. Classic Trump experience."],
+    sarcastic: ["Ah yes, Donald Trump — the man who calls everyone else corrupt while having more legal cases than most law school textbooks. Truly inspiring leadership from a true patriot.","Trump ne kaha America ko 'Great Again' banana hai — Great Again matlab woh waqt jab woh khud power mein tha? Self-referential goals, how refreshingly honest.","Oh of course he's a billionaire — a billionaire who needs crowdfunding for legal fees. The most relatable rich person in history. Very much a man of the people."],
+    desi: ["Trump bhai ko dekh ke lagta hai Pakistani politician ka American version — wahi baatein, wahi drama, wahi 'main hi sahi hoon' wala attitude! Bhai aap America mein wahi kar rahe jo hum yahan dekh ke thak gaye!","Yeh banda itna orange hai ke mujhe lagta hai Fanta ne sponsor kiya hua hai. Bhai dhoop mein nikalte ho ya andar hi rehte ho? SPF lagao please!","Har cheez mein 'best' — best wall, best economy, best hair. Bhai thoda sa honesty bhi best hoti, toh sach mein great hote!"]
+  },
+  "kim kardashian": {
+    savage: ["Kim Kardashian famous hai ek leaked video se — aur phir unhone is 'career' ko $1.8 billion ki company banaya. Matlab woh humse zyada business smart hain, aur yeh sochna truly painful hai. SKIMS naam rakh ke underwear becha — skim matlab jaldi se kuch hasil karna. Brand name toh honest hai at least!","Kim ne law padha — good for her. Lekin seriously, jab tum law exam de raho ho aur teri sister ka naam hi 'Keeping Up' ho toh focus karna mushkil hoga. Still, props for trying.","Kim ki 72-day marriage Kris Humphries se — yeh toh meri kuch dost ki relationships se bhi chhoti thi. At least woh honest thi — production schedule conflict tha. Very professional approach to marriage."],
+    funny: ["Kim Kardashian 72 din mein divorced ho gayi — mere phone ka screen protector zyada time tak tika! Aur woh bhi ek cheez pe crore kamaye. Business is business!","Kim itna makeup lagati hai ke face recognition software confused ho jaata hai — 'Error: Too many filters detected. Is this human or masterpiece?' Both, technically.","Kim ne Met Gala pe Marilyn Monroe ki dress pehni — aur dress ko diet pe lagaya. Bhai dress ko diet pe! Kapde ab slim hone chahiye?! Next level fashion logic!"],
+    sarcastic: ["Kim Kardashian — the woman who turned doing absolutely nothing into a billion dollar empire. Some of us are out here with degrees, working hard, and then there's Kim. Life is fair.","Oh yes, Kim is 'breaking the internet' — with photoshopped pictures that require an engineering degree to achieve. Very natural, very real, very authentic content.","Kim studying law to free prisoners — noble cause, truly. Although one could argue the real crime is that 72-day wedding special that aired on national television. Justice for viewers."],
+    desi: ["Kim Kardashian itna makeup lagati hain ke unke asli chehra toh NASA ke satellite ne bhi nahi dekha hoga! Discovery channel wale documentary banao!","72 din ki shaadi — hamare yahan toh barat ki tayari mein zyada time lagta hai! Bhai yeh toh honeymoon bhi theek se nahi hoga! Walima kab tha?","Kim ne body pe itna kaam karaya ke original owner ka credit nahi milta. Bhai agar itna renovation ho toh ghar ki value zaroor badhti hai — real estate samajh lo!"]
+  },
+  "cristiano ronaldo": {
+    savage: ["Cristiano Ronaldo ne puri career mein prove kiya ke woh best player hai — lekin Messi ke bina woh best nahi, sirf second best hota. Aur yeh woh baat hai jo Ronaldo ko raat ko neend nahi aane deti. CR7 ka ego itna bada hai ke stadium mein fit nahi hota — isliye naam ke saath number bhi lagaya.","Saudi Arabia mein gaya — 'competitive football' ke liye. Haan, bilkul. Jaise main retirement home mein 'career growth' ke liye jaata hoon. $200 million salary se 'passion' ki smell aati hai.","Ronaldo ne career mein 800+ goals kiye — lekin World Cup nahi jeet sake. Trophies ki duniya mein woh Amazon delivery hai: bohot kuch aata hai, lekin sahi waqt pe nahi!"],
+    funny: ["Ronaldo gym mein 6 ghante spend karta hai — aur phir bhi match mein penalty miss kar deta hai. Bhai abs se ball nahi maarte! Six pack se goal nahi hota! Focus karo!","CR7 ne hotel ke towels par apna chehra print karwaya — bhai koi aur kaam nahi tha? Subah uthke apna hi muh ponchna?! Narcissism ka naya level!","Ronaldo ka celebration: shirt utaar ke muscles dikhao. Rain ho, snow ho, 0 degrees ho — shirt off! Bhai yeh football hai ya body building competition? Judge kahan hai?"],
+    sarcastic: ["Cristiano Ronaldo — the humble, modest footballer who named his hotels after himself, put his face on towels, and has a museum dedicated to himself. Very low-key, understated guy.","Oh yes, going to Saudi Arabia was definitely about 'the challenge' and 'remaining competitive' — nothing to do with the $200 million salary. Pure passion for the beautiful game.","CR7 cries when he loses and celebrates for 5 minutes when he wins. The most balanced, emotionally stable athlete in sports history. A true role model for children everywhere."],
+    desi: ["Ronaldo Saudi Arabia gaya 'challenge' ke liye — bhai wahan ka 'challenge' sirf yeh hai ke garmi mein 90 minute daudo! Competition toh zyada nahi! Lekin paisa zyada hai!","CR7 itna gym karta hai ke mujhe lagta hai uske abs ke liye alag passport hoga. 'Name: Left Ab, Nationality: Portuguese, Occupation: Impressing People'","Cristiano ne penalty miss ki World Cup mein — Portugal bahar ho gaya. Gym ke saath penalty practice bhi kar lete bhai! Six pack se World Cup nahi jeetein!"]
+  },
+  "taylor swift": {
+    savage: ["Taylor Swift ne 12 albums banaye — aur 11 mein ex-boyfriends ke baare mein likha. At this point boys date karne se darte hain, kyunki breakup ka matlab hai Billboard Hot 100 pe apni zindagi ka roast. Very expensive therapy.","Taylor ka 'Eras Tour' itna successful raha ke economically countries affect hui — but let's be honest, uss paise se carbon footprint bhi ek country jaisa tha. Jet fuel jalao, climate bachao! Priorities interesting hain.","Swifties Taylor ko goddess maante hain — aur woh bhi ek insaan hain jo breakup ke baad Spotify tod deti hain. Very goddess behavior, very relatable."],
+    funny: ["Taylor ke itne boyfriends hue ke uska phone contact list 'Songs to Write' folder mein save hai! Breakup = automatic studio session booked. Efficient system!","Taylor Swift ka har album ek era hai — Fearless Era, Red Era, Reputation Era. Mere exes ka sirf ek era tha: 'Why Did I Do This To Myself' Era. No albums made though.","Taylor ne Scooter Braun se masters lene ke liye poori discography re-record ki — yeh toh Desi aunties wali dedication hai: 'Nahi dete toh khud banana seekhti hoon!' Respect!"],
+    sarcastic: ["Taylor Swift writes songs about all her exes — because clearly the most productive response to a breakup is to make $500 million from it. Very healthy coping mechanism, highly recommend.","Oh Taylor 'doesn't have a private jet problem' — she just uses it for 13-minute flights. For the environment, obviously. Every little bit helps. Very eco-conscious superstar.","The way Swifties analyze every Taylor lyric like it's ancient scripture — 'She wore RED shoes in verse 2 which clearly means...' Ma'am, she just liked the shoes. Calm down."],
+    desi: ["Taylor Swift ne itne breakup songs likhe ke ab Spotify mein alag category hai: 'Songs About Taylor's Exes'. Koi bhi ladka date karne se pehle prenup sign karta hai!","Taylor ka private jet 13 minute flight ke liye — hamare yahan log rickshaw mein 2 ghante travel karte hain without complaining. Perspective chahiye Taylor ko!","Swifties itne dedicated hain ke concert ke tickets ke liye raat bhar jagte hain — yeh energy board exam pe lagao toh doctor ban jao! Priorities bhai!"]
+  },
+  "shah rukh khan": {
+    savage: ["Shah Rukh Khan 30 saal se arms failaate aa rahe hain — bhai ek nayi pose bhi try karo! Har film mein wahi pose, wahi smile, wahi dialogue. Original hona seekho, yaar. Variety is spice of life!","Mannat mein rehte hain, crores kamaate hain — phir bhi har interview mein 'main ek chhota ladka hoon Delhi se' wali humble story. Bhai 30 saal baad toh accept karo ke successful ho! Humility ka koi end point nahi?","SRK ke bete ne debut kiya, flop hua — aur SRK ne kaha 'woh mehnati hai'. Bhai nepotism ka interview aisa nahi dete — thoda honest raho yaar! Audience ko pata hai."],
+    funny: ["SRK har film mein heroine ke peecha dauda — bhai 57 saal ho gaye, ab doctor ke peecha daudo! Knee replacement ka time aa gaya! Cardio toh ho rahi hai at least!","Shah Rukh itna arms failaata hai ke airports pe security alarm bajne lagti hai — 'Sir, aapke haath bahut wide hain, please fold karo!' New security threat discovered.","SRK ne Bollywood mein itne romantic roles kiye ke unke fans reality mein disappointed hain — real life mein koi rain mein nahi aata! Expectations set karne ka kaam kiya!"],
+    sarcastic: ["Shah Rukh Khan — the man who plays a lover, a terrorist, a scientist, and a dwarf, all with the exact same facial expression. Versatility at its finest. Method acting at its peak.","Oh yes, SRK is 'very humble' — he just happened to name his house 'Mannat' and put it on every tourist map of Mumbai. Listed on Google Maps. So incredibly modest.","Every SRK interview: 'Main toh sirf ek chhota ladka hoon.' Sir, you have been the biggest star in India for 3 decades. The humble act has a very long expiry date."],
+    desi: ["SRK bhai itne saal se wahi arms wali pose kar rahe hain — bhai naya kuch seekho! Yoga try karo, aerobics try karo, lekin woh pose band karo! Joints ka khayal rakho!","Mannat mein rehte hain — ek baar invite karo hume bhi bhai! Shahrukh bhai Guest is God hota hai na Bollywood mein? Hospitality dikhao!","Shah Rukh ke fans itne diwane hain ke agar woh bole 'chai piyo' toh chai ki company ka stock market mein upar chala jaye! Influencer power on another level!"]
+  },
+  "messi": {
+    savage: ["Lionel Messi ek hi World Cup jeeta — 2022 mein, 35 saal ki umra mein. Matlab 20 saal tak duniya ka best player tha aur best trophy ek baar mili. Ronaldo ke fans yahi ek point leke 20 saal se ji rahe hain. Find a new argument please.","Messi Barcelona chhod ke Paris gaya — flop. Miami gaya — MLS. Bhai yeh career trajectory nahi, yeh retirement plan hai! Comfortable landing toh hai!","Messi itna quiet rehta hai press conference mein ke journalists ko caption likhna padhta hai: 'Messi speaks!' Woh sirf football se bolta hai — baaki sab ke liye Google Translate bhi fail hai."],
+    funny: ["Messi MLS mein khel raha hai ab — bhai yeh toh hamare mohalle ki Sunday league jaisi hai! Retirement in style! Beach pe jao phir match khelo!","Messi itna kum bolta hai ke mujhe lagta hai uske paas sirf 'football vocabulary' hai. 'Pass', 'Goal', 'Gracias' — bas itna kaafi hai. Simple life goals.","Argentina wale Messi ko God maante hain — church mein Messi ki jersey mein jaate hain. Bhai yeh toh blasphemy hai ya extreme fan following? Pope ko pata nahi!"],
+    sarcastic: ["Messi is 'the greatest of all time' — who needed Xavi, Iniesta, Neymar, Suarez, and an entire golden generation around him. Very self-made legend. Lone wolf energy.","Oh Messi is so humble and quiet — he just quietly signed the most expensive contracts in football history and quietly has an airport named after him. Very understated success.","The way football fans debate Messi vs Ronaldo like it's a matter of world peace — gentlemen, they are both retired millionaires. Please touch some grass. We beg you."],
+    desi: ["Messi itna kum bolta hai ke mujhe lagta hai agar woh Pakistan mein hota toh politician ban sakta tha — 'jo bolna tha woh pitch pe bol diya!' Most efficient politician ever.","Argentina mein Messi ka status God jaisa hai — hamare yahan bhi aisa tha, jab tak woh World Cup nahi jeeta tha. Tab 'gadha' tha! Desi conditional love is real!","Messi ki height dekh ke Desi moms kehti hain 'dudh nahi piya hoga bachpan mein' — bhai 8 Ballon d'Or hain, dudh ki kya zaroorat thi! Height se zyada trophies hain!"]
+  },
+  "kanye west": {
+    savage: ["Kanye West ne khud ko God declare kiya — aur phir diwaliyon mein hateful tweets kiye. Yeh toh God wali image ke saath match nahi karta, bhai. Rebranding zaroor karni chahiye.","Yeezy brand launch ki, Adidas ne partnership tod di, phir khud distribute kiya — Kanye business model wahi hai: jab tak sab theek na ho jaye, galat karte raho. Innovative approach.","Kanye ne Kim Kardashian se shaadi ki — duniya ke do sabse 'humble' logon ki love story. Combined ego itna tha ke marriage certificate mein space nahi tha. Court records interesting hain."],
+    funny: ["Kanye ne presidential election lada — ek bhi state nahi jeeti. Bhai yeh toh Bollywood film ka interval scene tha, story abhi shuru nahi hui! Sequel announce karo!","Kanye tweets 3 baje raat ko philosophy — bhai so jao! Twitter therapy se kuch nahi hoga! Melatonin try karo pehle!","Yeezy shoes ki price $500+ — aur design aisa ke lagta hai architecture student ka pehla project tha. Lekin sold out hote hain. Consumer psychology is wild."],
+    sarcastic: ["Kanye West — the deeply humble artist who interrupted Taylor Swift's acceptance speech to announce Beyoncé deserved it. Such a consistent champion of women everywhere.","Oh yes, Kanye is a 'genius' — a genius who lost a billion dollar Adidas deal through sheer determination. That's not genius, that's very expensive self-sabotage.","Kanye named his kids North, Saint, Chicago, and Psalm. At this point the next one will be called 'Tax Write-Off West'. Very creative naming philosophy."],
+    desi: ["Kanye ne khud ko God kaha — hamare yahan bhi kuch log aisa sochte hain, lekin Desi moms unhe theek kar deti hain. Kanye ki ammi kahan hain? Emergency call karo!","Yeezy shoes $500 mein — bhai hamare yahan 500 mein poori family ki Eid ki shopping ho jaati hai! Perspective toh raho Kanye!","Kim se divorce, phir Bianca se shaadi — bhai settle ho jao! Hamare yahan ek rishta pakka karna itna mushkil hai, tum serial shadi kar rahe ho!"]
+  },
+  "jeff bezos": {
+    savage: ["Jeff Bezos ne Amazon banaya — aur warehouse workers ko bathroom break nahi diya. Bhai space mein jaana tha toh pehle zameen pe theek karo na! Priorities interesting hain Mr. Bezos.","Jeff Bezos duniya ka ameer tareen aadmi tha — aur phir divorce mein aadha Amazon de diya. MacKenzie Scott ne woh paisa charity mein de diya. Basically MacKenzie ne Jeff se zyada achi zindagi jee.","Bezos ka rocket shape deliberately woh tha — engineers ne protest kiya design pe. Bhai agar khud ka taste nahi toh engineers ki suno! $5 billion ki embarrassment se bachte!"],
+    funny: ["Bezos ne ganja hua, gym kiya, yacht kharidi — classic billionaire breakup recovery plan! Divorce ke baad glow-up toh impressive tha! Heartbreak transformation goals!","Amazon ka delivery estimate: '2 hours' — lekin actual delivery: 'Somewhere between now and when your grandchildren graduate.' Same energy, different results.","Bezos space mein gaya 11 minute ke liye — $5 billion spend kiya. Bhai main 11 minute mein ghar se bahar bhi nahi nikalta itne paise mein! ROI kya tha?"],
+    sarcastic: ["Jeff Bezos — the philanthropist who donated $100 million to charity after making $75 billion in one year. Such profound sacrifice. The math is very inspirational.","Oh yes, Blue Origin is 'democratizing space travel' — for the low low price of $450,000 per seat. Very accessible, very democratic. Space for everyone!","Amazon's mission is to be 'Earth's most customer-centric company' — which is why they make it nearly impossible to cancel Prime. Customer first, always, forever, no escape."],
+    desi: ["Bezos ne Amazon banaya — ek din mein crores kamaye. Hamare yahan dukaan waale mahine mein itna nahi kamate. Kuch toh secret formula hai bhai!","Jeff ki yacht pe alag chhoti yacht hai helicopter ke liye — bhai hamare ghar mein toh parking ke liye jagah nahi, yeh yacht pe yacht rakh raha hai! Extravagance ka naya standard!","Amazon delivery wale itna kaam karte hain — break nahi milta. Hamare Desi workers toh chai ka break lene ke liye hartal kar dete! Unionize karo bhai!"]
+  },
+  "kylie jenner": {
+    savage: ["Kylie Jenner ko 'self-made billionaire' kaha gaya — jab aapki sister ka sex tape famous ho, maa PR manager ho, aur TV show se 10 saal ka platform mile, toh 'self-made' ka definition thoda interesting ho jaata hai.","Kylie Lip Kits isliye famous hue kyunki woh chhupati rahi ke lips natural hain — aur jab surgery confirm ki toh pura market crash ho gaya. Business lesson: lie until IPO. Innovative marketing.","Stormi naam rakha beti ka — bhai itne bade ghar mein, itni daulat mein, aur naam Stormi? Weather channel sponsorship tha kya? Naming committee kahan thi?"],
+    funny: ["Kylie 'self-made' hai — sirf ek reality show, ek famous family, ek manager maa, aur free PR chahiye tha. Bas itna! Definition of self-made expanding daily!","Kylie ke lips ke baare mein logon ne itna socha ke Cambridge University mein research paper aa sakta tha: 'The Kylie Jenner Lip Effect on Global Aesthetics 2015-2020'","Kylie ne Instagram pe 'casual' photo daali — 3 ghante ka makeup, 2 photographers, 1 lighting team. Very casual indeed! Candid photography evolved!"],
+    sarcastic: ["Kylie Jenner is a 'self-made billionaire' in the same way that a trust fund kid who opens a restaurant is a 'self-made restaurateur'. The hustle is genuinely real though.","Oh Kylie looks 'completely natural' — naturally after extensive procedures. She was just born with perfectly symmetrical lips that changed size between 2014 and 2015. Growth!","The Kardashian-Jenner family teaches us: fame is a business, privacy is a commodity, and authenticity is a brand strategy. Very wholesome family values for the modern age."],
+    desi: ["Kylie 'self-made' hai — hamare yahan bhi 'self-made' log hote hain: jinka baap factory owner ho aur woh manager ban jaye. Same hustle, different scale!","Kylie ke lips pe itna discourse tha ke hamare Desi aunties ki gossip meetings fail ho jaati compared to Twitter debates! International level gossip!","Stormi naam beti ka — hamare yahan toh naam matlab dekhte hain, shubh hona chahiye. Toofan naam rakhna kaisi soch hai? Meteorologist family hai kya?"]
+  }
+};
+
+const aliases = {
+  "cr7":"cristiano ronaldo","ronaldo":"cristiano ronaldo","musk":"elon musk",
+  "trump":"donald trump","kim k":"kim kardashian","kim":"kim kardashian",
+  "taylor":"taylor swift","srk":"shah rukh khan","shahrukh":"shah rukh khan",
+  "shah rukh":"shah rukh khan","kanye":"kanye west","ye":"kanye west",
+  "bezos":"jeff bezos","kylie":"kylie jenner","leo messi":"messi",
+  "lionel messi":"messi","cristiano":"cristiano ronaldo"
+};
+
+const popularNames = ["Elon Musk","Donald Trump","Kim Kardashian","Cristiano Ronaldo","Taylor Swift","Shah Rukh Khan","Messi","Kanye West","Jeff Bezos","Kylie Jenner"];
+
+let selectedStyle = 'savage';
+let currentRoast = '';
+let currentCeleb = '';
+
+const chipsEl = document.getElementById('chips');
+popularNames.forEach(name => {
+  const c = document.createElement('span');
+  c.className = 'chip';
+  c.textContent = name;
+  c.onclick = () => { document.getElementById('celeb-input').value = name; };
+  chipsEl.appendChild(c);
+});
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    selectedStyle = tab.dataset.style;
+  });
+});
+
+document.getElementById('celeb-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doRoast();
+});
+
+function normalize(name) {
+  let n = name.toLowerCase().trim();
+  return aliases[n] || n;
+}
+
+function doRoast() {
+  const raw = document.getElementById('celeb-input').value.trim();
+  if (!raw) {
+    document.getElementById('celeb-input').focus();
+    document.getElementById('celeb-input').style.borderColor = '#ff4500';
+    setTimeout(() => document.getElementById('celeb-input').style.borderColor = '', 1200);
+    return;
+  }
+  const key = normalize(raw);
+  const data = roasts[key];
+  document.getElementById('result-card').classList.remove('visible');
+  document.getElementById('not-found').classList.remove('visible');
+
+  if (!data) {
+    document.getElementById('nf-name').textContent = raw;
+    document.getElementById('not-found').classList.add('visible');
+    document.getElementById('not-found').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    return;
+  }
+
+  const lines = data[selectedStyle] || data['savage'];
+  const roastText = lines[Math.floor(Math.random() * lines.length)];
+  currentCeleb = raw;
+  currentRoast = roastText;
+
+  const styleLabels = { savage:'💀 Savage', funny:'😂 Funny', sarcastic:'😏 Sarcastic', desi:'🇵🇰 Desi' };
+  document.getElementById('res-name').textContent = raw.toUpperCase();
+  document.getElementById('res-style').textContent = styleLabels[selectedStyle];
+
+  const sentences = roastText.match(/[^.!?]+[.!?]+/g) || [roastText];
+  const lastLine = sentences.pop();
+  const body = sentences.join(' ');
+
+  document.getElementById('roast-body').innerHTML =
+    `<p>${body}</p><div class="killer-line">"${lastLine.trim()}"</div>`;
+
+  document.getElementById('result-card').classList.add('visible');
+  document.getElementById('result-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  const heat = Math.floor(Math.random() * 20) + 75;
+  document.getElementById('heat-fill').style.width = '0%';
+  setTimeout(() => {
+    document.getElementById('heat-fill').style.width = heat + '%';
+    document.getElementById('heat-num').textContent = heat + '°C 🔥';
+  }, 300);
+
+  const cb = document.getElementById('copy-btn');
+  cb.textContent = '📋 Copy';
+  cb.classList.remove('copied');
+}
+
+function copyIt() {
+  if (!currentRoast) return;
+  navigator.clipboard.writeText(`🔥 ${currentCeleb} Roast:\n\n${currentRoast}\n\n— Celebrity Roast AI`).then(() => {
+    const cb = document.getElementById('copy-btn');
+    cb.textContent = '✅ Copied!';
+    cb.classList.add('copied');
+    setTimeout(() => { cb.textContent = '📋 Copy'; cb.classList.remove('copied'); }, 2000);
+  });
+}
+
+function shareIt() {
+  if (!currentRoast) return;
+  const text = `🔥 ${currentCeleb} got ROASTED!\n\n${currentRoast.substring(0,200)}...\n\nTry Celebrity Roast AI! 🔥`;
+  if (navigator.share) {
+    navigator.share({ title: 'Celebrity Roast AI 🔥', text });
+  } else {
+    copyIt();
+  }
+}
+</script>
+</body>
+</html>
