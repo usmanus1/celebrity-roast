@@ -1,0 +1,8 @@
+{
+  "name": "Celebrity Roast AI",
+  "short_name": "Roast AI",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#070709",
+  "theme_color": "#ff4500"
+}
